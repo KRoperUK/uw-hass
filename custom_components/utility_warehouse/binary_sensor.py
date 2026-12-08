@@ -58,6 +58,7 @@ class UWBinarySensor(CoordinatorEntity[UWDataUpdateCoordinator], BinarySensorEnt
         super().__init__(coordinator)
         self._sensor_id = sensor_id
         self._attr_unique_id = f"{entry.unique_id}_{sensor_id}"
+        self._attr_translation_key = sensor_id
         self._attr_device_class = sensor_def.get("device_class")
 
         account = (coordinator.data or {}).get("account")
