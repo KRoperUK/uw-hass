@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import json
 from datetime import date, datetime
+from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 from unittest.mock import MagicMock
@@ -10,9 +12,12 @@ from unittest.mock import MagicMock
 import pytest
 from homeassistant.components.sensor import SensorStateClass
 
+import custom_components.utility_warehouse as uw_integration
 from custom_components.utility_warehouse.sensor import SENSOR_TYPES, UWSensor
 
 from .conftest import make_uw_data
+
+_COMPONENT_DIR = Path(uw_integration.__file__).parent
 
 # NOTE: the shared fixture has no meter readings, so the two *_meter_reading
 # sensors resolve to None here; the reading path is covered separately below.
@@ -120,6 +125,33 @@ def test_unique_id_and_device_info(mock_entry):
     assert sensor.unique_id == f"{mock_entry.unique_id}_tariff_name"
     assert sensor.device_info is not None
     assert sensor.device_info["model"] == "Account A-12345"
+
+
+@pytest.mark.parametrize("sensor_id", sorted(SENSOR_TYPES))
+def test_sensor_has_distinct_translation_key(mock_entry, sensor_id):
+    """Each sensor names itself via its own translation key.
+
+    Without this every sensor falls back to the device name and the sensors
+    become indistinguishable in the UI (issue #49).
+    """
+    sensor = _build(mock_entry, sensor_id, make_uw_data())
+
+    assert sensor.has_entity_name is True
+    assert sensor.translation_key == sensor_id
+
+
+@pytest.mark.parametrize("translation_file", ["strings.json", "translations/en.json"])
+def test_every_sensor_has_a_translated_name(translation_file):
+    """Every sensor id must have a name, in strings.json and the shipped en.json.
+
+    The en.json file is what Home Assistant loads at runtime; strings.json alone
+    never reaches a running instance.
+    """
+    data = json.loads((_COMPONENT_DIR / translation_file).read_text())
+    names = data["entity"]["sensor"]
+
+    assert set(names) == set(SENSOR_TYPES)
+    assert all(names[sensor_id].get("name") for sensor_id in SENSOR_TYPES)
 
 
 def test_gbp_sensors_get_display_precision(mock_entry):

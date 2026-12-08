@@ -1,0 +1,84 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Browser session",
+        "description": "Sign in at myaccount.uw.co.uk, open your browser's developer tools, copy the `Cookie:` request header for that site, and paste it here. The session lasts about a month. Password sign-in is not supported: the portal requires a browser check that Home Assistant cannot complete.",
+        "data": {
+          "session_cookie": "Cookie header",
+          "user_agent": "Browser user agent (optional)"
+        },
+        "data_description": {
+          "user_agent": "Only needed if requests are blocked by Cloudflare. Paste navigator.userAgent from the same browser you copied the cookies from."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Refresh the Utility Warehouse session",
+        "description": "The saved browser session for {account} has expired. Sign in again at myaccount.uw.co.uk and paste a fresh `Cookie:` header.",
+        "data": {
+          "session_cookie": "Cookie header",
+          "user_agent": "Browser user agent (optional)"
+        },
+        "data_description": {
+          "user_agent": "Only needed if requests are blocked by Cloudflare. Paste navigator.userAgent from the same browser."
+        }
+      }
+    },
+    "error": {
+      "auth_error": "Authentication failed. Please check your credentials.",
+      "connection_error": "Could not connect to Utility Warehouse. Check your internet connection.",
+      "unknown": "An unexpected error occurred."
+    },
+    "abort": {
+      "already_configured": "This account is already configured.",
+      "reauth_successful": "The Utility Warehouse session was updated."
+    }
+  },
+  "issues": {
+    "session_expired": {
+      "title": "Utility Warehouse session has expired",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Update the Utility Warehouse session",
+            "description": "Sign in at myaccount.uw.co.uk, open the developer tools, copy the whole `Cookie:` request header for that site, and paste it here.",
+            "data": {
+              "session_cookie": "Cookie header",
+              "user_agent": "Browser user agent (optional)"
+            },
+            "data_description": {
+              "user_agent": "Only needed if requests are blocked by Cloudflare. Paste navigator.userAgent from the same browser."
+            }
+          }
+        },
+        "error": {
+          "auth_error": "That cookie header was rejected. Copy the full `Cookie:` request header while signed in.",
+          "connection_error": "Could not connect to Utility Warehouse. Check your internet connection."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "electricity_consumption": { "name": "Electricity consumption" },
+      "electricity_cost": { "name": "Electricity cost" },
+      "gas_consumption": { "name": "Gas consumption" },
+      "gas_cost": { "name": "Gas cost" },
+      "electricity_meter_reading": { "name": "Electricity meter reading" },
+      "gas_meter_reading": { "name": "Gas meter reading" },
+      "last_reading_date": { "name": "Last reading date" },
+      "electricity_meter_number": { "name": "Electricity meter number" },
+      "gas_meter_number": { "name": "Gas meter number" },
+      "tariff_name": { "name": "Energy tariff" },
+      "unit_rate": { "name": "Unit rate" },
+      "standing_charge": { "name": "Standing charge" },
+      "last_bill_amount": { "name": "Last bill amount" },
+      "last_bill_date": { "name": "Last bill date" },
+      "bill_status": { "name": "Bill status" }
+    },
+    "binary_sensor": {
+      "bill_overdue": { "name": "Bill overdue" },
+      "smart_meter": { "name": "Smart meter" }
+    }
+  }
+}

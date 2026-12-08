@@ -2,17 +2,24 @@
 
 from __future__ import annotations
 
+import json
 from datetime import date
+from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 from unittest.mock import MagicMock
 
+import pytest
+
+import custom_components.utility_warehouse as uw_integration
 from custom_components.utility_warehouse.binary_sensor import (
     BINARY_SENSOR_TYPES,
     UWBinarySensor,
 )
 
 from .conftest import make_uw_data
+
+_COMPONENT_DIR = Path(uw_integration.__file__).parent
 
 
 def _coordinator(data: Any, available: bool = True, failed: set[str] | None = None) -> MagicMock:
@@ -126,3 +133,22 @@ def test_unique_id_and_device_class(mock_entry):
     assert sensor.unique_id == f"{mock_entry.unique_id}_bill_overdue"
     assert sensor.device_class is not None
     assert sensor.device_info is not None
+
+
+@pytest.mark.parametrize("sensor_id", sorted(BINARY_SENSOR_TYPES))
+def test_binary_sensor_has_distinct_translation_key(mock_entry, sensor_id):
+    """Each binary sensor names itself via its own translation key (issue #49)."""
+    sensor = _build(mock_entry, sensor_id, make_uw_data())
+
+    assert sensor.has_entity_name is True
+    assert sensor.translation_key == sensor_id
+
+
+@pytest.mark.parametrize("translation_file", ["strings.json", "translations/en.json"])
+def test_every_binary_sensor_has_a_translated_name(translation_file):
+    """Every binary sensor id must have a name, in strings.json and en.json."""
+    data = json.loads((_COMPONENT_DIR / translation_file).read_text())
+    names = data["entity"]["binary_sensor"]
+
+    assert set(names) == set(BINARY_SENSOR_TYPES)
+    assert all(names[sensor_id].get("name") for sensor_id in BINARY_SENSOR_TYPES)

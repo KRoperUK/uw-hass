@@ -147,6 +147,7 @@ class UWSensor(CoordinatorEntity[UWDataUpdateCoordinator], SensorEntity):
         super().__init__(coordinator)
         self._sensor_id = sensor_id
         self._attr_unique_id = f"{entry.unique_id}_{sensor_id}"
+        self._attr_translation_key = sensor_id
         self._attr_native_unit_of_measurement = sensor_def.get("unit")
         self._attr_device_class = sensor_def.get("device_class")
         self._attr_state_class = sensor_def.get("state_class")
