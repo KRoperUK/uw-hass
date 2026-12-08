@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.0.1](https://github.com/KRoperUK/uw-hass/compare/v1.0.0...v1.0.1) (2026-12-08)
+
+
+### Bug Fixes
+
+* give sensors distinct names via translation keys ([1e2e084](https://github.com/KRoperUK/uw-hass/commit/1e2e084fc1186ae98481cf0fd6d4ec4cc8bf8622))
+* give sensors distinct names via translation keys ([e788be4](https://github.com/KRoperUK/uw-hass/commit/e788be431385624679d985cc42c07f3144e24606)), closes [#49](https://github.com/KRoperUK/uw-hass/issues/49)
+* per-resource availability, all-failed raises, 1h grace ([e5ae944](https://github.com/KRoperUK/uw-hass/commit/e5ae9448ef791948f90b7bc105565d799b486486))
+* per-resource availability, fail loudly when all fetches fail, 1h grace ([eb489d4](https://github.com/KRoperUK/uw-hass/commit/eb489d4570486834781150e19faa36de37e3cce6))
+
 ## [1.0.0](https://github.com/KRoperUK/uw-hass/compare/v0.4.0...v1.0.0) (2026-11-23)
 
 
